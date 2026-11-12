@@ -1,3 +1,3 @@
 # Frozen_string_literal: true
 
-YEARS = -> { Concepto.pluck(:ANO).uniq }
+YEARS = -> { Concepto.distinct.order(ANO: :desc).pluck(:ANO) }

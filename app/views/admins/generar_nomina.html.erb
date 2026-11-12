@@ -1,9 +1,8 @@
 <turbo-frame id="contenido">
   <%= turbo_stream_from 'nomina_channel' %>
-    <%= render "admins/parciales/cuerpo_prenomina",
-               contador: @contador,
-               meses: @meses,
-               years: @years,
-               nomina: @nomina %> 
+  <%= render "admins/parciales/cuerpo_prenomina",
+             contador: @contador || contador,
+             years: @years || years,
+             meses: @meses || meses %> 
 </turbo-frame>
 

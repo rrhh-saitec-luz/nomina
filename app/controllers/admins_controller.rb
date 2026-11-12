@@ -11,31 +11,19 @@ class AdminsController < ApplicationController
 
   def generar_nomina
     @contador = contador_depurar
+    @meses = MESES
+    @years =  cache_years
+    @nomina = cache_nomina
   end
 
   def prenomina
-    filtros = {
-      year: params[:year],
-      month: params[:month],
-      tpn: params[:tpn],
-      tpns: params[:tpns]
-    }
-
-    hay_registros = Concepto.where(ANO: filtros[:year],
-                                   MES: filtros[:month],
-                                   TIPO_NOMINA: filtros[:tpn],
-                                   TIPO_NOMINA_ESPECIFICA: filtros[:tpns])
-                            .where.not(CO_CONCEPTO: %w[X500 A029 A223 A436])
-                            .exists?
-
-    if !hay_registros
-      redirect_to generar_nomina_admins_path, alert: 'Búsqueda sin resultados.'
-    else
-      CreacionPrenominaJob.perform_later(filtros)
-      head :ok
-    end
+    parametros = { year: params[:year],
+                   month: params[:month],
+                   tpn: params[:tpn],
+                   tpns: params[:tpns] }
+    hay_registros = filtrar(parametros)
+    comprobar_registros(hay_registros, parametros)
   end
-
 
   def modificar_prenomina
     @cont_val = contador_depurar.valor
@@ -44,18 +32,13 @@ class AdminsController < ApplicationController
   end
 
   def destruir_prenomina
-    HistoricoPago.delete_all
-    Multiple.delete_all
-    SyncError.delete_all
+    reseteo_tablas
     reiniciar_contador(contador_depurar)
-    Turbo::StreamsChannel.broadcast_replace_to(
-      'nomina_channel',
-      target: 'contenido',
-      template: 'admins/generar_nomina',
-      layout: false,
-      assigns: { contador: contador_depurar }
-    )
-    head :no_content
+    @contador = contador_depurar
+    @meses = MESES
+    @years = cache_years
+    @nomina = cache_nomina
+    render :generar_nomina
   end
 
   def sincronizar
@@ -220,6 +203,44 @@ class AdminsController < ApplicationController
   end
 
   private
+
+  def filtrar(parametros)
+    Concepto.where(ANO: parametros[:year],
+                   MES: parametros[:month],
+                   TIPO_NOMINA: parametros[:tpn],
+                   TIPO_NOMINA_ESPECIFICA: parametros[:tpns])
+            .where.not(CO_CONCEPTO: %w[X500 A029 A223 A436])
+            .exists?
+  end
+
+  def comprobar_registros(registros, parametros)
+    if !registros
+      redirec_to generar_nomina_admins_path, alert: 'Busqueda sin resultados.'
+    else
+      CreacionPrenominaJob.perform_later(parametros)
+      head :ok
+    end
+  end
+
+  def cache_years
+    Rails.cache
+         .fetch('conceptos_anos_disponibles',
+                expires_in: 24.hours) do
+      Concepto.distinct.order(ANO: :desc).pluck(:ANO)
+    end
+  end
+
+  def cache_nomina
+    Rails.cache.fetch('nomina_disponibles', expires_in: 24.hours) do
+      NominaTipo.all
+    end
+  end
+
+  def reseteo_tablas
+    HistoricoPago.delete_all
+    Multiple.delete_all
+    SyncError.delete_all
+  end
 
   def procesar_asignaciones(f_nomina)
     CalcularAntiguedadesJob.perform_later(f_nomina.to_s, 'a')

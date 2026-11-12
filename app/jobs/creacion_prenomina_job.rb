@@ -6,6 +6,11 @@ class CreacionPrenominaJob < ApplicationJob
 
   def perform(filtros)
     cont = Contador.find(1)
+    years_estaticos = Rails.cache.fetch(
+      'conceptos_anos_disponibles', expires_in: 24.hours
+    ) { Concepto.distinct.order(ANO: :desc).pluck(:ANO) }
+    nomina_estatica = NominaTipo.all.to_a
+    meses_estaticos = MESES
 
     # 🌟 1. BLOQUEO ASÍNCRONO INMEDIATO: El Job congela el botón e inicializa la barra
     Turbo::StreamsChannel.broadcast_replace_to(
@@ -32,18 +37,17 @@ class CreacionPrenominaJob < ApplicationJob
 
     # 🌟 3. FINALIZACIÓN CON ÉXITO: Avanzamos a Fase 1 y redibujamos la pantalla limpia
     cont.update!(valor: 1)
-    cont.reload
 
     Turbo::StreamsChannel.broadcast_replace_to(
       'nomina_channel',
       target: 'contenido_formulario_nomina',
       partial: 'admins/parciales/cuerpo_prenomina',
       locals: {
-        "@contador": cont,
         fase_actual: 1,
         contador: cont,
-        years: Concepto.pluck(:ANO).uniq,
-        nomina: NominaTipo.all
+        years: years_estaticos,
+        nomina: nomina_estatica,
+        meses: meses_estaticos
       }
     )
   rescue StandardError => e
@@ -57,11 +61,11 @@ class CreacionPrenominaJob < ApplicationJob
       target: 'contenido_formulario_nomina',
       partial: 'admins/parciales/cuerpo_prenomina',
       locals: {
-        "@contador": cont,
         fase_actual: 0,
         contador: cont,
-        years: Concepto.pluck(:ANO).uniq,
-        nomina: NominaTipo.all
+        years: years_estaticos,
+        mese: meses_estaticos,
+        nomina: nomina_estatica
       }
     )
   end
