@@ -23,20 +23,13 @@ module AdminConcerns
 
   # Métodos para actualizar la prenomina
   def actualizar_prenomina
-    mes = params[:mes]
-    year = params[:year]
-    fecha = params[:fecha]
-    update_prenomina(mes, year, fecha)
+    HistoricoPago.actualizar_fecha_prenomina(
+      mes: params[:mes],
+      year: params[:year],
+      fecha: params[:fecha]
+    )
     contador_depurar.update(valor: 2)
-    modificar_prenomina
-  end
-
-  def update_prenomina(mes, year, fecha)
-    fe_efectiva = Date.parse(fecha) + 21
-    HistoricoPago.update_all(MES: mes,
-                             ANO: year,
-                             FE_NOMINA: fecha,
-                             FE_EFECTIVA: fe_efectiva)
+    redirect_to modificar_prenomina_admins_path, notice: 'Prenómina actualizada correctamente.'
   end
 
   # Métodos para crear la prenomina

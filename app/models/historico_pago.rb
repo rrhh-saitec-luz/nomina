@@ -24,6 +24,18 @@ class HistoricoPago < ApplicationRecord
   alias_attribute :mes, :MES
   alias_attribute :indice_concepto, :INDICE_CONCEPTO
 
+  def self.actualizar_fecha_prenomina(mes:, year:, fecha:)
+    return false if fecha.blank?
+
+    fe_efectiva = Date.parse(fecha) + 21.days
+    update_all(
+      MES: mes,
+      ANO: year,
+      FE_NOMINA: fecha,
+      FE_EFECTIVA: fe_efectiva
+    )
+  end
+
   def self.sincronizar_cargos_unicos(tipo)
     registros = datos_externos.to_a
     total = registros.size

@@ -27,8 +27,6 @@ class AdminsController < ApplicationController
 
   def modificar_prenomina
     @cont_val = contador_depurar.valor
-    @meses = MESES
-    render partial: 'admins/parciales/modificar_prenomina', formats: [:html]
   end
 
   def destruir_prenomina
