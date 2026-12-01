@@ -32,11 +32,7 @@ class AdminsController < ApplicationController
   def destruir_prenomina
     reseteo_tablas
     reiniciar_contador(contador_depurar)
-    @contador = contador_depurar
-    @meses = MESES
-    @years = cache_years
-    @nomina = cache_nomina
-    render :generar_nomina
+    redirect_to generar_nomina_admins_path, notice: 'Prenómina eliminada y tablas reiniciadas correctamente.'
   end
 
   def sincronizar
