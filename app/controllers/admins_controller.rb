@@ -34,32 +34,13 @@ class AdminsController < ApplicationController
     redirect_to generar_nomina_admins_path, notice: 'Prenómina eliminada y tablas reiniciadas correctamente.'
   end
 
-  def sincronizar
-    tipo = case params[:tipo]
-           when 'multiple'  then :multiple
-           when 'inactivos' then :inactivos
-           else :unicos
-           end
-    SincronizacionJob.perform_later(tipo)
-    respond_to do |format|
-      format.turbo_stream do
-        render turbo_stream: [
-          turbo_stream.replace("contenedor_boton_#{tipo}",
-                               partial: 'admins/parciales/boton_deshabilitado',
-                               locals: { tipo: tipo }),
-
-          turbo_stream.replace("progreso_cargos_#{tipo}",
-                               partial: 'admins/parciales/barra_progreso_cargos',
-                               locals: { porcentaje: 0, procesados: 0, total: 100, tipo: tipo })
-        ]
-      end
-    end
+  def depurar
+    @cont = contador_depurar.valor
   end
 
-  # Metodo para renderizar vista de depurar nomina
-  def depurar
-    contador = contador_depurar.valor.to_i
-    render partial: 'admins/parciales/depurar', locals: { cont: contador }
+  def sincronizar
+    @tipo = tipo_sincronizacion_valido(params[:tipo])
+    SincronizacionJob.perform_later(@tipo)
   end
 
   # Métodos para actualizar trabajadores activos en la prenomina

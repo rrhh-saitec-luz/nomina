@@ -1,4 +1,7 @@
 <turbo-frame id="contenido">
+    <% if flash.any? %>
+    <%= turbo_stream.replace "toast-container", partial: "shared/toast" %>
+  <% end %>
   <div class="card-body p-4">
 
     <%# 🌟 ENCABEZADO DINÁMICO: Sincronizado y limpio %>
@@ -54,21 +57,18 @@
         </div>
       </div>
 
-    <% elsif @cont_val.to_i == 1 %>
-      <%# ESTADO 2: FLUJO NORMAL (Se generó la nómina, toca poner la fecha del nuevo mes) %>
-      <div class="alert bg-success bg-opacity-10 border border-success border-opacity-15 rounded-3 d-flex align-items-center gap-2 mx-auto mb-4 py-2.5 px-3 text-success small fw-medium" style="max-width: 500px;">
-        <i class="bi bi-info-circle-fill fs-5"></i>
-        <span>Se ha detectado una prenómina base. Configura la nueva fecha y período contable a continuación.</span>
-      </div>
-      <%# Renderizamos el formulario limpio (ya no requiere pasar meses:) %>
-      <%= render "admins/parciales/modificar_prenomina_forma" %>
     <% else %>
-      <%# ESTADO 3: MODO CORRECCIÓN (Fases operativas 2 a 7, el admin puede rectificar antes del cierre) %>
-      <div class="alert bg-warning bg-opacity-10 border border-warning border-opacity-15 rounded-3 d-flex align-items-center gap-2 mx-auto mb-4 py-2.5 px-3 text-warning-emphasis small fw-medium" style="max-width: 500px;">
-        <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
-        <span>El período ya fue configurado previamente. Si cometiste un error, puedes modificar los valores y guardar los cambios nuevamente.</span>
-      </div>
-      <%# Renderizamos el formulario limpio %>
+      <% if @cont_val.to_i == 1 %>
+        <div class="alert bg-success bg-opacity-10 border border-success border-opacity-15 rounded-3 d-flex align-items-center gap-2 mx-auto mb-4 py-2.5 px-3 text-success small fw-medium" style="max-width: 500px;">
+          <i class="bi bi-info-circle-fill fs-5"></i>
+          <span>Se ha detectado una prenómina base. Configura la nueva fecha y período contable a continuación.</span>
+        </div>
+      <% else %>
+        <div class="alert bg-warning bg-opacity-10 border border-warning border-opacity-15 rounded-3 d-flex align-items-center gap-2 mx-auto mb-4 py-2.5 px-3 text-warning-emphasis small fw-medium" style="max-width: 500px;">
+          <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
+          <span>El período ya fue configurado previamente. Si cometiste un error, puedes modificar los valores y guardar los cambios nuevamente.</span>
+        </div>
+      <% end %>
       <%= render "admins/parciales/modificar_prenomina_forma" %>
     <% end %>
   </div>

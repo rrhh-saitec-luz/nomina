@@ -1,0 +1,8 @@
+<%= turbo_stream.replace "contenedor_boton_#{@tipo}",
+                         partial: "admins/parciales/boton_deshabilitado",
+                         locals: { tipo: @tipo } %>
+
+<%= turbo_stream.replace "progreso_cargos_#{@tipo}",
+                         partial: "admins/parciales/barra_progreso_cargos",
+                         locals: { porcentaje: 0, procesados: 0, total: 100, tipo: @tipo } %>
+
