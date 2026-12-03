@@ -1,7 +1,7 @@
 <%= content_tag :div do %>
   <%= form.label :month, "Mes Base", class: "form-label" %>
     <%= form.select :month, options_for_select(
-        [["Seleccione mes", nil, {selected: true, disabled: true}]] + meses.map { |val, mes| [mes,val] }),
+        [["Seleccione mes", nil, {selected: true, disabled: true}]] + MESES.map { |val, mes| [mes,val] }),
         { required: true }, class: "form-select" %>
 <% end %>
 <%= content_tag :div do %>

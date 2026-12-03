@@ -11,9 +11,8 @@ class AdminsController < ApplicationController
 
   def generar_nomina
     @contador = contador_depurar
-    @meses = MESES
-    @years =  cache_years
-    @nomina = cache_nomina
+    @years = Concepto.anos_disponibles
+    @nomina = NominaTipo.cacheadas
   end
 
   def prenomina
